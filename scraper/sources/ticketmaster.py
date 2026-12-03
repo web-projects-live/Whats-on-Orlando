@@ -64,6 +64,9 @@ GENRE_TO_TAG = {
 }
 
 
+WINDOW_DAYS = 30
+
+
 class TicketmasterScraper(BaseScraper):
     def fetch_events(self) -> Iterator[NormalizedEvent]:
         api_key = os.environ.get("TICKETMASTER_API_KEY")
@@ -81,8 +84,17 @@ class TicketmasterScraper(BaseScraper):
         seen_ids: set[str] = set()
         any_results = False
 
+        # Ticketmaster stops at 1,000 results per query (page * size), so ask one
+        # 30-day window at a time instead of the whole look-ahead at once.
+        windows = []
+        w = start
+        while w < end:
+            windows.append((w, min(w + timedelta(days=WINDOW_DAYS), end)))
+            w += timedelta(days=WINDOW_DAYS)
+
         for center in search_centers():
-            for event in self._fetch_center(api_key, center, start, end):
+          for w_start, w_end in windows:
+            for event in self._fetch_center(api_key, center, w_start, w_end):
                 any_results = True
                 tm_id = event.get("id")
                 if not tm_id or tm_id in seen_ids:
@@ -147,7 +159,7 @@ class TicketmasterScraper(BaseScraper):
 
             total_pages = data.get("page", {}).get("totalPages", 1)
             page += 1
-            if page >= total_pages:
+            if page >= total_pages or (page + 1) * PAGE_SIZE > 1000:
                 return
             time.sleep(0.25)  # stay well under 5 req/s
 
