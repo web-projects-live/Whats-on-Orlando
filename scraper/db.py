@@ -10,6 +10,7 @@ client-side.
 from __future__ import annotations
 
 import os
+import time
 from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any
@@ -45,9 +46,29 @@ def sync_sources(client: Client, source_configs: list[dict[str, Any]]) -> dict[s
                 "notes": cfg.get("notes"),
             }
         )
-    client.table("sources").upsert(rows, on_conflict="slug").execute()
-    result = client.table("sources").select("*").execute()
-    return {row["slug"]: row for row in result.data}
+    # Supabase can answer 503 / PGRST002 for a minute while it wakes up or restarts;
+    # retry instead of failing the whole night.
+    for attempt in range(5):
+        try:
+            client.table("sources").upsert(rows, on_conflict="slug").execute()
+            result = client.table("sources").select("*").execute()
+            return {row["slug"]: row for row in result.data}
+        except Exception:
+            if attempt == 4:
+                raise
+            time.sleep(15 * (attempt + 1))
+    raise RuntimeError("unreachable")
+
+
+def send_to_drop_tracker(client: Client) -> int | None:
+    """Copy tonight's upcoming music / nightlife / festival events into the everydrop
+    drop tracker (public.drops) in the same Supabase project. Returns the number of new
+    drops, or None if the tracker isn't there."""
+    try:
+        res = client.rpc("drops_from_whatson", {}).execute()
+        return int(res.data or 0)
+    except Exception:
+        return None
 
 
 def get_or_create_venue(

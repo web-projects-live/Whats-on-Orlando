@@ -598,6 +598,7 @@ sources:
     name: "Will's Pub (Orlando) - Facebook Events"
     source_type: social
     scraper: facebook_events
+    is_active: false  # OFF: logged-in Facebook scraping breaks Facebook's terms and can get the account banned
     default_category: music
     allow_empty: true  # FB pages may have no upcoming events
     config:
@@ -610,6 +611,7 @@ sources:
     name: "The Social (Orlando) - Facebook Events"
     source_type: social
     scraper: facebook_events
+    is_active: false  # OFF: logged-in Facebook scraping breaks Facebook's terms and can get the account banned
     default_category: music
     allow_empty: true  # FB pages may have no upcoming events
     config:
@@ -622,6 +624,7 @@ sources:
     name: "Lil Indies (Mills 50) - Facebook Events"
     source_type: social
     scraper: facebook_events
+    is_active: false  # OFF: logged-in Facebook scraping breaks Facebook's terms and can get the account banned
     default_category: music
     allow_empty: true  # FB pages may have no upcoming events
     config:
@@ -634,6 +637,7 @@ sources:
     name: "Dirty Laundry (Will's Pub complex) - Facebook Events"
     source_type: social
     scraper: facebook_events
+    is_active: false  # OFF: logged-in Facebook scraping breaks Facebook's terms and can get the account banned
     default_category: music
     allow_empty: true  # FB pages may have no upcoming events
     config:
@@ -646,6 +650,7 @@ sources:
     name: "Cafe DaVinci (DeLand) - Facebook Events"
     source_type: social
     scraper: facebook_events
+    is_active: false  # OFF: logged-in Facebook scraping breaks Facebook's terms and can get the account banned
     default_category: music
     allow_empty: true  # FB pages may have no upcoming events
     config:
@@ -658,6 +663,7 @@ sources:
     name: "Pride Night at DaVinci (DeLand) - Facebook Events"
     source_type: social
     scraper: facebook_events
+    is_active: false  # OFF: logged-in Facebook scraping breaks Facebook's terms and can get the account banned
     default_category: nightlife_edm
     allow_empty: true # recurring series - may not always have a future event posted
     config:

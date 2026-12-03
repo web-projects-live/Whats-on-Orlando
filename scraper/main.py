@@ -180,6 +180,9 @@ def main() -> int:
 
     _print_summary(results)
 
+    sent = db.send_to_drop_tracker(client)
+    logger.info("Drop tracker: %s new music drops", "skipped" if sent is None else sent)
+
     # missing_credentials failures are expected until secrets are configured;
     # only exit non-zero for actionable failures (broken URLs, selectors, etc.)
     failed = [
